@@ -1,0 +1,73 @@
+x-node: &node
+  build: .
+  restart: "no"
+  environment: &env
+    PORT: "8000"
+    DATA_DIR: "/data"
+    PEERS: "hub=http://hub:8000,zone-a=http://zone-a:8000,zone-b=http://zone-b:8000,zone-c=http://zone-c:8000,zone-d=http://zone-d:8000"
+    HEARTBEAT_MS: "500"
+    SUSPECT_MS: "2000"
+    DEAD_MS: "10000"
+    ELECTION_MIN_MS: "1500"
+    ELECTION_MAX_MS: "3000"
+    GOSSIP_MS: "2000"
+    SENSOR_MS: "1000"
+    LOG_LEVEL: "INFO"
+
+services:
+  hub:
+    <<: *node
+    container_name: hub
+    environment:
+      <<: *env
+      NODE_ID: hub
+      NODE_ROLE: hub
+    ports: ["8001:8000"]
+    volumes: ["hub-data:/data"]
+
+  zone-a:
+    <<: *node
+    container_name: zone-a
+    environment:
+      <<: *env
+      NODE_ID: zone-a
+      NODE_ROLE: zone
+    ports: ["8002:8000"]
+    volumes: ["zone-a-data:/data"]
+
+  zone-b:
+    <<: *node
+    container_name: zone-b
+    environment:
+      <<: *env
+      NODE_ID: zone-b
+      NODE_ROLE: zone
+    ports: ["8003:8000"]
+    volumes: ["zone-b-data:/data"]
+
+  zone-c:
+    <<: *node
+    container_name: zone-c
+    environment:
+      <<: *env
+      NODE_ID: zone-c
+      NODE_ROLE: zone
+    ports: ["8004:8000"]
+    volumes: ["zone-c-data:/data"]
+
+  zone-d:
+    <<: *node
+    container_name: zone-d
+    environment:
+      <<: *env
+      NODE_ID: zone-d
+      NODE_ROLE: zone
+    ports: ["8005:8000"]
+    volumes: ["zone-d-data:/data"]
+
+volumes:
+  hub-data:
+  zone-a-data:
+  zone-b-data:
+  zone-c-data:
+  zone-d-data:

@@ -39,13 +39,17 @@ class StateMachine:
         client_id = cmd.get("client_id")
         request_id = cmd.get("request_id")
  
-        # Exactly-once guard (active once DedupeTable is wired in Sprint 2)
+        # Exactly-once guard:
+        # - Different log_idx => client retry; return cached result without re-applying.
+        # - Same log_idx      => restart replay; rebuild in-memory state deterministically.
         if self._dedupe is not None and client_id and request_id:
-            cached = self._dedupe.get(client_id, request_id)
-            if cached is not None:
-                if idx > self.state["applied_index"]:
-                    self.state["applied_index"] = idx
-                return dict(cached)
+            found = self._dedupe.get_with_index(client_id, request_id)
+            if found is not None:
+                cached_result, cached_log_idx = found
+                if cached_log_idx != idx:
+                    if idx > self.state["applied_index"]:
+                        self.state["applied_index"] = idx
+                    return dict(cached_result)
  
         if cmd_type == "NOOP":
             result: dict[str, Any] = {"ok": True, "type": "NOOP", "applied_index": idx}
